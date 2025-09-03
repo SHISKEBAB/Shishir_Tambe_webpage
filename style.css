@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shishir Tambe — Technical Writer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- ✅ Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons8-guava-60.png?v=2">
+  <link rel="shortcut icon" href="assets/icons8-guava-60.png?v=2">
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* === Matrix Background === */
+    #matrix-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1; /* always behind everything */
+      background: black;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      position: relative;
+      z-index: 1;
+    }
+
+    main, header, footer {
+      position: relative;
+      z-index: 2; /* keep above canvas */
+    }
+  </style>
+</head>
+<body>
+  <!-- Matrix Canvas -->
+  <canvas id="matrix-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">Shishir Tambe</div>
+      <div class="header-center">
+        <a href="index.html">About</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="resume.html">Resume</a>
+      </div>
+      <label class="theme-switch">
+        <input type="checkbox" id="theme-toggle">
+        <span class="slider"><span class="icon">🌙</span></span>
+      </label>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section class="hero">
+      <h1 class="flow-heading">
+        Hello! I’m Shishir and I’m a 
+        <span class="dynamic-words">
+          <span class="word current">technical writer.</span>
+          <span class="word">docOps specialist.</span>
+          <span class="word">civil engineer.</span>
+          <span class="word">open-source contributor.</span>
+        </span>
+      </h1>
+      <p class="flow-text">
+        As a civil engineer turned technical writer, I turn complex technical concepts into clear, actionable documentation. 
+        I work across API docs (Swagger/OpenAPI), static doc sites (MkDocs, Docsify), and infrastructure reports for lenders and stakeholders. 
+        I enjoy open-source contributions, developer onboarding, and automating documentation pipelines with GitHub Actions.
+      </p>
+      <p>
+        Based in Mumbai, India • 
+        <a href="mailto:shishirstambe01@gmail.com">shishirstambe01@gmail.com</a> • 
+        <a href="https://www.linkedin.com/in/shishir-tambe/" target="_blank">LinkedIn</a> • 
+        <a href="https://github.com/SHISKEBAB" target="_blank">GitHub</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Built with ♥ | © 2025 Shishir Tambe — Portfolio.
+  </footer>
+
+  <!-- Matrix Background Script -->
+  <script>
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Resize canvas
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789あいうえおアイウエオ";
+    const fontSize = 16;
+    const columns = Math.floor(canvas.width / fontSize);
+
+    // Array for rain drops
+    const drops = Array(columns).fill(1);
+
+    function draw() {
+      // Fade effect: draw black with alpha
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#0F0"; // Matrix green
+      ctx.font = fontSize + "px monospace";
+
+      drops.forEach((y, i) => {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        ctx.fillText(text, i * fontSize, y * fontSize);
+
+        // Reset drop randomly
+        if (y * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      });
+    }
+
+    setInterval(draw, 50);
+
+    // Resize on window change
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+  <!-- Theme Toggle Script -->
+  <script>
+    const toggle = document.getElementById('theme-toggle');
+    function setTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggle.checked = true;
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        toggle.checked = false;
+      }
+    }
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        setTheme('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        setTheme('light');
+        localStorage.setItem('theme', 'light');
+      }
+    });
+    setTheme(localStorage.getItem('theme') || 'light');
+  </script>
+
+  <!-- Dynamic Words Script -->
+  <script>
+    const words = document.querySelectorAll('.dynamic-words .word');
+    let currentIndex = 0;
+
+    setInterval(() => {
+      words[currentIndex].classList.remove('current');
+      words[currentIndex].classList.add('up');
+
+      currentIndex = (currentIndex + 1) % words.length;
+
+      words[currentIndex].classList.remove('next');
+      words[currentIndex].classList.add('current');
+
+      const prevIndex = (currentIndex - 1 + words.length) % words.length;
+      words[prevIndex].classList.remove('up');
+      words[prevIndex].classList.add('next');
+    }, 3000);
+  </script>
+</body>
+</html>

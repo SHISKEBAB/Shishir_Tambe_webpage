@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio — Shishir Tambe</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- ✅ Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons8-guava-60.png?v=2">
+  <link rel="shortcut icon" href="assets/icons8-guava-60.png?v=2">
+
+  <style>
+    /* ========= Base Theme ========= */
+    :root {
+      --bg: transparent;
+      --text: #222;
+      --accent: #0077ff;
+      --card-bg: rgba(255, 255, 255, 0.7);
+    }
+    [data-theme="dark"] {
+      --text: #f1f1f1;
+      --accent: #4ea8de;
+      --card-bg: rgba(30, 30, 30, 0.7);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+      color: var(--text);
+      transition: background 0.6s ease, color 0.6s ease;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    a:hover { color: #ff6f61; }
+
+    /* ========= Matrix Background ========= */
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      background: black;
+    }
+    #matrix-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(255,255,255,0.03);
+      transition: background 0.3s ease;
+    }
+    [data-theme="dark"] #matrix-overlay {
+      background: rgba(0,0,0,0.55);
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ========= Header ========= */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 10%;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .brand {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    nav a {
+      margin: 0 14px;
+      font-weight: 500;
+      position: relative;
+    }
+    nav a::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      left: 0;
+      bottom: -4px;
+      transition: width 0.3s ease;
+    }
+    nav a:hover::after { width: 100%; }
+
+    /* ========= Theme Toggle ========= */
+    .theme-switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 30px;
+    }
+    .theme-switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(150,150,150,0.3);
+      backdrop-filter: blur(6px);
+      border-radius: 30px;
+      transition: background 0.4s ease-in-out;
+    }
+    .slider:before {
+      content: "🌙";
+      position: absolute;
+      height: 24px; width: 24px;
+      left: 3px; bottom: 3px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      font-size: 14px;
+      transition: transform 0.5s cubic-bezier(.68,-0.55,.27,1.55), content 0.4s;
+    }
+    input:checked + .slider { background: rgba(78,168,222,0.5); }
+    input:checked + .slider:before {
+      transform: translateX(30px) rotate(360deg);
+      content: "☀️";
+    }
+
+    /* ========= Portfolio Section ========= */
+    main {
+      padding: 60px 12%;
+    }
+    h1, h2 {
+      font-family: 'Libre Baskerville', serif;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 1.2rem;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+    ul {
+      line-height: 1.7;
+    }
+    .muted {
+      color: gray;
+      font-size: 0.95rem;
+    }
+
+    /* ========= Footer ========= */
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: var(--card-bg);
+      font-size: 0.9rem;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <!-- Matrix Background -->
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+  <div id="matrix-overlay" aria-hidden="true"></div>
+
+  <header>
+    <div class="brand">Shishir Tambe</div>
+    <nav>
+      <a href="index.html">About</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="resume.html">Resume</a>
+    </nav>
+    <label class="theme-switch">
+      <input type="checkbox" id="theme-toggle">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <main>
+    <h1>Portfolio</h1>
+
+    <h2>Open-Source & API Documentation</h2>
+    <ul>
+      <li><a href="https://github.com/tysteiger/lesson-goat/pull/22" target="_blank">Lesson-goat</a> — API docs & automation scripts.</li>
+      <li><a href="https://github.com/Stressica1/viper-/pull/90" target="_blank">VIPER Live Trading Bot</a> — Integrated OpenAPI spec & Swagger UI.</li>
+      <li><a href="https://github.com/25hency/Nutritional-Deficiency-Detection-using-Deep-Learning/pull/15" target="_blank">Nutritional Deficiency Detection</a> — Built MkDocs structured guides.</li>
+      <li><a href="https://github.com/dipexplorer/LegalHuB/issues/93" target="_blank">LegalHuB</a> — Improved onboarding & LEARN.md documentation.</li>
+      <li><a href="https://github.com/HelloShibani/Sentiment-Based-Product-Recommendation-Analysis-Revision/pull/7" target="_blank">Sentiment-Based Product Recommendation</a> — README improvements & contribution flow.</li>
+    </ul>
+
+    <h2>Professional Documentation</h2>
+    <ul>
+      <li>Due diligence, feasibility, and monthly progress reports — CIA-GLOCAL VENTURE LLP.</li>
+      <li>Rural water supply execution documentation — Vishvaraj Environment Pvt Ltd.</li>
+      <li>Contract management & LIE reports — Risk and compliance assessments.</li>
+    </ul>
+
+    <h2>Other Writing</h2>
+    <p class="muted">Tech blogs on <strong>Hashnode</strong> and newsletters for CIA-GLOCAL — topics on docs design, API onboarding, and infrastructure reporting.</p>
+  </main>
+
+  <footer>
+    © 2025 Shishir Tambe — Portfolio
+  </footer>
+
+  <!-- Matrix Background Script -->
+  <script>
+  (function () {
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789あいうえおアイウエオ";
+    let fontSize = 18, columns, drops = [];
+
+    function resizeCanvas() {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fontSize = Math.max(12, Math.round(Math.min(22, window.innerWidth / 90)));
+      columns = Math.floor(window.innerWidth / fontSize);
+      drops = new Array(columns).fill(0);
+      ctx.font = fontSize + 'px monospace';
+    }
+
+    function draw() {
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f0';
+      for (let i = 0; i < columns; i++) {
+        const char = letters[Math.floor(Math.random() * letters.length)];
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+        ctx.fillText(char, x, y);
+        if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    draw();
+  })();
+  </script>
+
+  <!-- Theme Toggle -->
+  <script>
+    const toggle = document.getElementById('theme-toggle');
+    function setTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggle.checked = true;
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        toggle.checked = false;
+      }
+    }
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        setTheme('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        setTheme('light');
+        localStorage.setItem('theme', 'light');
+      }
+    });
+    setTheme(localStorage.getItem('theme') || 'light');
+  </script>
+</body>
+</html>

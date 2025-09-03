@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio — Shishir Tambe</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons8-guava-60.png?v=2">
+
+  <style>
+    /* ---------------- Theme variables ---------------- */
+    :root {
+      --text: #111;
+      --accent: #0077ff;
+
+      --island-bg: rgba(255,255,255,0.85);
+      --island-color: #0b0b0b;
+      --island-border: rgba(0,0,0,0.08);
+
+      --matrix-bg: #ffffff;        /* bright theme matrix background */
+      --matrix-color: #1a1a1a;     /* dark rain on bright */
+      --heading-gradient: linear-gradient(90deg, #000, #333);
+      --overlay-tint: rgba(255,255,255,0.04);
+
+      /* Toggle */
+      --toggle-bg: rgba(0,0,0,0.06);
+      --toggle-border: rgba(0,0,0,0.12);
+      --knob-bg: linear-gradient(180deg,#fff,#f1f1f1);
+      --icon-muted: #808080;
+      --icon-strong: #111;
+    }
+
+    [data-theme="dark"] {
+      --text: #f7f7f7;
+      --accent: #4ea8de;
+
+      --island-bg: rgba(20,20,20,0.65);
+      --island-color: #ffffff;
+      --island-border: rgba(255,255,255,0.09);
+
+      --matrix-bg: #000000;        /* dark theme matrix background */
+      --matrix-color: #00ff66;     /* neon green rain on dark */
+      --heading-gradient: linear-gradient(90deg, #4ea8de, #ff6f61);
+      --overlay-tint: rgba(0,0,0,0.35);
+
+      /* Toggle */
+      --toggle-bg: rgba(78,168,222,0.30);
+      --toggle-border: rgba(255,255,255,0.18);
+      --knob-bg: linear-gradient(180deg,#1b1b1b,#0f0f0f);
+      --icon-muted: #b5d8f0;
+      --icon-strong: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin:0;
+      font-family:'Inter', sans-serif;
+      background:transparent;
+      color:var(--text);
+      transition:color .5s ease, background .5s ease;
+    }
+
+    /* ---------------- Matrix ---------------- */
+    #matrix-canvas {
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      z-index:0; pointer-events:none;
+      background:var(--matrix-bg);
+      transition: background .6s ease;
+    }
+    #matrix-overlay {
+      position:fixed; inset:0;
+      z-index:1; pointer-events:none;
+      background:var(--overlay-tint);
+      transition: background .5s ease;
+    }
+
+    .site { position:relative; z-index:2; min-height:100vh; }
+
+    /* ---------------- Header ---------------- */
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 8%;
+      background: var(--island-bg);
+      color: var(--island-color);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--island-border);
+      position:sticky; top:0; z-index:3;
+      transition: background .4s ease, color .4s ease, border-color .4s ease;
+    }
+    .brand{
+      font-family:'Libre Baskerville', serif;
+      font-weight:700;
+      font-size:1.3rem;
+      color:var(--accent);
+      transition: color .4s ease;
+      letter-spacing:.2px;
+    }
+    nav{
+      display:flex; gap:22px;
+    }
+    nav a{
+      font-weight:600;
+      color:var(--text);
+      opacity:.9;
+      position:relative;
+      padding-bottom:4px;
+      text-decoration:none;
+      transition: color .3s ease, opacity .3s ease;
+    }
+    nav a::after{
+      content:''; position:absolute; left:0; bottom:0;
+      width:0; height:2px;
+      background:var(--accent);
+      transition:width .3s ease;
+    }
+    nav a:hover::after,
+    nav a.active::after { width:100%; }
+
+    /* ---------------- GREAT theme toggle (button) ---------------- */
+    .toggle-wrap { display:flex; align-items:center; gap:10px; }
+    .theme-toggle {
+      --w: 86px; --h: 40px; --pad: 4px; --knob: 32px;
+      position:relative;
+      width: var(--w); height: var(--h);
+      border-radius: 999px;
+      border: 1px solid var(--toggle-border);
+      background: var(--toggle-bg);
+      backdrop-filter: blur(10px);
+      outline: none;
+      cursor: pointer;
+      transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .theme-toggle:focus-visible {
+      box-shadow: 0 0 0 3px rgba(0,119,255,0.25), 0 6px 24px rgba(0,0,0,0.18);
+    }
+    .theme-toggle:hover {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+    }
+    .theme-toggle .sun,
+    .theme-toggle .moon {
+      position:absolute; top:50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      user-select: none;
+      pointer-events: none;
+      transition: opacity .3s ease, transform .3s ease;
+    }
+    .theme-toggle .sun { left: 10px; color: var(--icon-strong); }
+    .theme-toggle .moon { right: 10px; color: var(--icon-muted); }
+    /* When dark, emphasize moon and mute sun */
+    [data-theme="dark"] .theme-toggle .sun { opacity: .55; transform: translateY(-50%) scale(.92); }
+    [data-theme="dark"] .theme-toggle .moon { opacity: 1; color: var(--icon-strong); transform: translateY(-50%) scale(1.05); }
+
+    .theme-toggle .knob{
+      position:absolute; top: var(--pad); left: var(--pad);
+      width: var(--knob); height: var(--knob);
+      border-radius: 50%;
+      background: var(--knob-bg);
+      display:flex; align-items:center; justify-content:center;
+      box-shadow: 0 4px 18px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.4);
+      transition: transform .45s cubic-bezier(.2,.6,.2,1), background .35s ease, box-shadow .35s ease;
+    }
+    .theme-toggle:active .knob { transform: translateX(0) scale(.96); }
+    /* Slide distance = w - knob - 2*pad = 86 - 32 - 8 = 46px */
+    [data-theme="dark"] .theme-toggle .knob { transform: translateX(46px); }
+
+    /* ---------------- Main Content ---------------- */
+    main { display:flex; justify-content:center; padding:60px 8%; }
+    .island {
+      width:100%; max-width:960px;
+      background: var(--island-bg);
+      color: var(--island-color);
+      border-radius:20px;
+      border:1px solid var(--island-border);
+      padding:40px 44px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      backdrop-filter: blur(16px);
+      transition: background .5s ease, color .5s ease, border-color .5s ease;
+    }
+    .island h1 {
+      font-family:'Libre Baskerville', serif;
+      margin:0 0 14px;
+      font-size:2.4rem;
+      background: var(--heading-gradient);
+      background-size:200% 200%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation: headingFlow 6s ease infinite;
+    }
+    .island h2 {
+      font-family:'Libre Baskerville', serif;
+      margin-top:22px;
+      color:var(--accent);
+      transition: color .3s ease;
+    }
+
+    @keyframes headingFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    footer { text-align:center; padding:22px; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <!-- Matrix Background -->
+  <canvas id="matrix-canvas"></canvas>
+  <div id="matrix-overlay"></div>
+
+  <div class="site">
+    <header>
+      <div class="brand">Shishir Tambe</div>
+      <nav>
+        <a href="index.html">About</a>
+        <a href="portfolio.html" class="active">Portfolio</a>
+        <a href="resume.html">Resume</a>
+      </nav>
+
+      <!-- GREAT toggle -->
+      <div class="toggle-wrap">
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Toggle dark mode"
+        >
+          <span class="sun" aria-hidden="true">☀️</span>
+          <span class="moon" aria-hidden="true">🌙</span>
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="island">
+        <h1>Portfolio</h1>
+
+        <h2>Open-Source & API Documentation</h2>
+        <ul>
+          <li><a href="https://github.com/tysteiger/lesson-goat/pull/22" target="_blank">Lesson-goat</a> — API docs & automation scripts.</li>
+          <li><a href="https://github.com/Stressica1/viper-/pull/90" target="_blank">VIPER Live Trading Bot</a> — Integrated OpenAPI spec & Swagger UI.</li>
+          <li><a href="https://github.com/25hency/Nutritional-Deficiency-Detection-using-Deep-Learning/pull/15" target="_blank">Nutritional Deficiency Detection</a> — Built MkDocs structured guides.</li>
+          <li><a href="https://github.com/dipexplorer/LegalHuB/issues/93" target="_blank">LegalHuB</a> — Improved onboarding & LEARN.md documentation.</li>
+          <li><a href="https://github.com/HelloShibani/Sentiment-Based-Product-Recommendation-Analysis-Revision/pull/7" target="_blank">Sentiment-Based Product Recommendation</a> — README improvements & contribution flow.</li>
+        </ul>
+
+        <h2>Professional Documentation</h2>
+        <ul>
+          <li>Due diligence, feasibility, and monthly progress reports — CIA-GLOCAL VENTURE LLP.</li>
+          <li>Rural water supply execution documentation — Vishvaraj Environment Pvt Ltd.</li>
+          <li>Contract management & LIE reports — Risk and compliance assessments.</li>
+        </ul>
+
+        <h2>Other Writing</h2>
+        <p>Tech blogs on <strong>Hashnode</strong> and newsletters for CIA-GLOCAL — topics on docs design, API onboarding, and infrastructure reporting.</p>
+      </div>
+    </main>
+
+    <footer>© 2025 Shishir Tambe — Portfolio</footer>
+  </div>
+
+  <!-- Matrix Background Script -->
+  <script>
+  (function(){
+    const canvas=document.getElementById('matrix-canvas');
+    const ctx=canvas.getContext('2d',{alpha:true});
+    const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789あいうえおアイウエオ";
+    let fontSize=18,columns=0,drops=[];
+
+    function resize(){
+      const dpr=Math.max(1,window.devicePixelRatio||1);
+      const w=window.innerWidth,h=window.innerHeight;
+      canvas.width=w*dpr; canvas.height=h*dpr;
+      canvas.style.width=w+'px'; canvas.style.height=h+'px';
+      ctx.setTransform(1,0,0,1,0,0); ctx.scale(dpr,dpr);
+      fontSize=Math.max(12,Math.round(Math.min(26,w/80)));
+      columns=Math.floor(w/fontSize)||1;
+      drops=new Array(columns).fill(0);
+      ctx.font=fontSize+'px monospace';
+    }
+
+    function draw(){
+      const root=getComputedStyle(document.documentElement);
+      const bg=root.getPropertyValue('--matrix-bg').trim();
+      const col=root.getPropertyValue('--matrix-color').trim();
+      // Fade trail matches theme background
+      ctx.fillStyle=(bg==='#ffffff')?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.08)';
+      ctx.fillRect(0,0,window.innerWidth,window.innerHeight);
+      ctx.fillStyle=col;
+      for(let i=0;i<columns;i++){
+        const char=letters[Math.floor(Math.random()*letters.length)];
+        const x=i*fontSize,y=drops[i]*fontSize;
+        ctx.fillText(char,x,y);
+        if(y>window.innerHeight&&Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize',resize);
+    resize(); draw();
+  })();
+  </script>
+
+  <!-- Theme Toggle Logic -->
+  <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+
+    function applyTheme(mode){
+      const dark = (mode === 'dark');
+      if(dark){
+        document.documentElement.setAttribute('data-theme','dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+      toggleBtn.setAttribute('aria-checked', String(dark));
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    toggleBtn.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        toggleBtn.click();
+      }
+    });
+
+    // Initialize
+    const saved = localStorage.getItem('theme') || 'light';
+    applyTheme(saved);
+  </script>
+</body>
+</html>
